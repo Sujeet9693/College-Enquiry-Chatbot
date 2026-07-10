@@ -1,0 +1,436 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@400;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --cimage-primary:#1a3a6b;
+    --cimage-accent:#e8b84b;
+    --cimage-light:#f0f4fb;
+    --cimage-grad:linear-gradient(135deg,#1a3a6b 0%,#2a5298 100%);
+  }
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:transparent}
+  #chatbox{width:100%;max-width:680px;margin:0 auto;display:flex;flex-direction:column;height:600px;border-radius:20px;overflow:hidden;border:1.5px solid rgba(26,58,107,0.18);box-shadow:0 8px 40px rgba(26,58,107,0.10)}
+  .chat-header{background:var(--cimage-grad);padding:18px 22px;display:flex;align-items:center;gap:14px;flex-shrink:0}
+  .header-logo{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:#fff;border:1.5px solid rgba(255,255,255,0.3)}
+  .header-info{flex:1}
+  .header-name{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:#fff}
+  .header-sub{font-size:12px;color:rgba(255,255,255,0.75);margin-top:2px}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 2px rgba(74,222,128,0.3);flex-shrink:0}
+  .chat-body{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:12px;background:var(--color-background-primary,#fff)}
+  .chat-body::-webkit-scrollbar{width:4px}
+  .chat-body::-webkit-scrollbar-thumb{background:rgba(26,58,107,0.2);border-radius:4px}
+  .msg{max-width:82%;display:flex;flex-direction:column;gap:4px}
+  .msg.bot{align-self:flex-start}
+  .msg.user{align-self:flex-end}
+  .bubble{padding:11px 15px;border-radius:16px;font-size:13.5px;line-height:1.6;color:var(--color-text-primary,#111)}
+  .msg.bot .bubble{background:var(--color-background-secondary,#f5f5f5);border-bottom-left-radius:4px;border:0.5px solid var(--color-border-tertiary,rgba(0,0,0,0.08))}
+  .msg.user .bubble{background:var(--cimage-grad);color:#fff;border-bottom-right-radius:4px}
+  .msg-time{font-size:10px;color:var(--color-text-tertiary,#999);padding:0 4px}
+  .msg.user .msg-time{text-align:right}
+  .bot-avatar{width:28px;height:28px;border-radius:8px;background:var(--cimage-grad);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+  .bot-row{display:flex;align-items:flex-end;gap:8px}
+  .typing{display:flex;align-items:center;gap:5px;padding:12px 15px;background:var(--color-background-secondary,#f5f5f5);border-radius:16px;border-bottom-left-radius:4px;width:fit-content;border:0.5px solid var(--color-border-tertiary,rgba(0,0,0,0.08))}
+  .dot{width:6px;height:6px;border-radius:50%;background:#888;animation:bounce 1.2s infinite}
+  .dot:nth-child(2){animation-delay:.2s}
+  .dot:nth-child(3){animation-delay:.4s}
+  @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+  .input-area{padding:14px 16px;background:var(--color-background-primary,#fff);border-top:0.5px solid var(--color-border-tertiary,rgba(0,0,0,0.08));display:flex;gap:10px;align-items:flex-end;flex-shrink:0}
+  .chat-input{flex:1;border:1px solid var(--color-border-secondary,rgba(0,0,0,0.15));border-radius:12px;padding:10px 14px;font-size:13.5px;font-family:'Plus Jakarta Sans',sans-serif;resize:none;max-height:80px;background:var(--color-background-secondary,#f9f9f9);color:var(--color-text-primary,#111);outline:none;transition:border-color .2s}
+  .chat-input:focus{border-color:rgba(26,58,107,0.4);background:var(--color-background-primary,#fff)}
+  .send-btn{width:40px;height:40px;border-radius:11px;background:var(--cimage-grad);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .2s;color:#fff}
+  .send-btn:hover{opacity:0.85}
+  .send-btn:disabled{opacity:0.4;cursor:not-allowed}
+  .quick-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .qbtn{padding:6px 12px;border-radius:20px;border:1px solid rgba(26,58,107,0.3);background:transparent;font-size:12px;cursor:pointer;color:var(--cimage-primary,#1a3a6b);font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s}
+  .qbtn:hover{background:rgba(26,58,107,0.08)}
+  .progress-bar{padding:10px 16px;background:var(--color-background-secondary,#f5f5f5);border-top:0.5px solid var(--color-border-tertiary,rgba(0,0,0,0.08));flex-shrink:0}
+  .prog-label{font-size:11px;color:var(--color-text-secondary,#666);margin-bottom:5px}
+  .prog-track{height:4px;background:rgba(26,58,107,0.12);border-radius:4px;overflow:hidden}
+  .prog-fill{height:100%;background:var(--cimage-grad);border-radius:4px;transition:width .4s ease}
+  .summary-card{background:var(--color-background-secondary,#f5f5f5);border-radius:12px;padding:14px;font-size:12.5px;border:0.5px solid var(--color-border-tertiary)}
+  .summary-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:0.5px solid var(--color-border-tertiary);gap:8px}
+  .summary-row:last-child{border:none}
+  .summary-key{color:var(--color-text-secondary,#666);flex-shrink:0}
+  .summary-val{font-weight:500;color:var(--color-text-primary,#111);text-align:right}
+  .course-tag{display:inline-block;padding:3px 9px;border-radius:20px;background:rgba(26,58,107,0.1);color:#1a3a6b;font-size:11px;font-weight:600;margin:2px}
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">CIMAGE College Patna AI Admissions Enquiry Chatbot — collects student details and answers course questions</h2>
+
+<div id="chatbox">
+  <div class="chat-header">
+    <div class="header-logo">CI</div>
+    <div class="header-info">
+      <div class="header-name">CIMAGE College Patna</div>
+      <div class="header-sub">Admissions AI Assistant &bull; Powered by Claude</div>
+    </div>
+    <div class="status-dot"></div>
+  </div>
+  <div class="progress-bar">
+    <div class="prog-label" id="prog-label">Starting enquiry... (0/10)</div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div class="chat-body" id="chat-body"></div>
+  <div class="input-area">
+    <textarea class="chat-input" id="chat-input" placeholder="Type your reply here..." rows="1"></textarea>
+    <button class="send-btn" id="send-btn" aria-label="Send message">
+      <i class="ti ti-send" style="font-size:18px" aria-hidden="true"></i>
+    </button>
+  </div>
+</div>
+
+<script>
+const COURSE_INFO = {
+  UG: [
+    {code:'BCA',name:'Bachelor of Computer Applications',duration:'3 Years',eligibility:'10+2 (any stream), 45%+'},
+    {code:'BSc IT',name:'B.Sc Information Technology',duration:'3 Years',eligibility:'10+2 (Science/Maths), 45%+'},
+    {code:'BBA',name:'Bachelor of Business Administration',duration:'3 Years',eligibility:'10+2 (any stream), 45%+'},
+    {code:'BCom',name:'B.Com Professional',duration:'3 Years',eligibility:'10+2 (Commerce preferred), 45%+'},
+  ],
+  PG: [
+    {code:'MCA',name:'Master of Computer Applications',duration:'2 Years',eligibility:'BCA/B.Sc IT/any graduate with Maths'},
+    {code:'MBA',name:'Master of Business Administration',duration:'2 Years',eligibility:'Any graduate 50%+'},
+    {code:'PGDM',name:'Post Graduate Diploma in Management',duration:'2 Years',eligibility:'Any graduate 50%+'},
+  ]
+};
+
+const QUESTIONS = [
+  {key:'name',      text:'Namaste! 🙏 Welcome to **CIMAGE Patna** Admissions.\n\nI am your AI Admission Advisor. I will help you find the best course for you.\n\nChalo shuru karte hain!\n\n**Aapka poora naam kya hai?**', placeholder:'Enter your full name'},
+  {key:'mobile',    text:'Nice to meet you, {name}! 😊\n\n**Aapka mobile number kya hai?**\n(10-digit number)', placeholder:'e.g. 9876543210'},
+  {key:'email',     text:'**Aapka Email ID kya hai?**', placeholder:'e.g. yourname@email.com'},
+  {key:'city',      text:'**Aap kahan se hain? (City / State)**', placeholder:'e.g. Patna, Bihar'},
+  {key:'tenth',     text:'**Aapka 10th ka percentage kya tha?**', placeholder:'e.g. 75'},
+  {key:'twelfth',   text:'**Aapka 12th ka percentage kya tha?**', placeholder:'e.g. 68'},
+  {key:'stream',    text:'**Aapne 12th kis stream se kiya?**', placeholder:'', quickBtns:['Science','Commerce','Arts']},
+  {key:'course',    text:'**Aap kaunsa course join karna chahte hain?**\n\nHamari available courses:', placeholder:'', quickBtns:['BCA','BSc IT','BBA','BCom','MCA','MBA','PGDM']},
+  {key:'year',      text:'**Aap kis year mein pass-out hue ya honge?**', placeholder:'e.g. 2024'},
+  {key:'parent',    text:'**Parent/Guardian ka contact number?**\n*(Optional — skip karne ke liye "skip" likhe)*', placeholder:'e.g. 9876543210 or skip'},
+];
+
+const FIELD_LABELS = {
+  name:'Full Name', mobile:'Mobile No.', email:'Email ID', city:'City/State',
+  tenth:'10th %', twelfth:'12th %', stream:'Stream', course:'Interested Course',
+  year:'Passing Year', parent:"Parent's Contact"
+};
+
+let step = 0;
+let data = {};
+let isTyping = false;
+const body = document.getElementById('chat-body');
+const input = document.getElementById('chat-input');
+const sendBtn = document.getElementById('send-btn');
+
+function getTime(){
+  return new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+
+function scrollBottom(){
+  body.scrollTop = body.scrollHeight;
+}
+
+function updateProgress(){
+  const total = QUESTIONS.length;
+  const pct = Math.round((step/total)*100);
+  document.getElementById('prog-fill').style.width = pct+'%';
+  if(step < total){
+    document.getElementById('prog-label').textContent = `Step ${step} of ${total} completed`;
+  } else {
+    document.getElementById('prog-label').textContent = 'Enquiry Complete ✓';
+    document.getElementById('prog-fill').style.background = '#059669';
+  }
+}
+
+function renderBotMsg(html, withAvatar=true, extras=null){
+  const row = document.createElement('div');
+  row.className = 'bot-row';
+  if(withAvatar){
+    const av = document.createElement('div');
+    av.className = 'bot-avatar';
+    av.textContent = 'CI';
+    row.appendChild(av);
+  } else {
+    const sp = document.createElement('div');
+    sp.style.width='28px';sp.style.flexShrink='0';
+    row.appendChild(sp);
+  }
+  const msg = document.createElement('div');
+  msg.className = 'msg bot';
+  const bub = document.createElement('div');
+  bub.className = 'bubble';
+  bub.innerHTML = html;
+  msg.appendChild(bub);
+  if(extras) msg.appendChild(extras);
+  const tm = document.createElement('div');
+  tm.className = 'msg-time';
+  tm.textContent = getTime();
+  msg.appendChild(tm);
+  row.appendChild(msg);
+  body.appendChild(row);
+  scrollBottom();
+}
+
+function renderUserMsg(text){
+  const msg = document.createElement('div');
+  msg.className = 'msg user';
+  const bub = document.createElement('div');
+  bub.className = 'bubble';
+  bub.textContent = text;
+  msg.appendChild(bub);
+  const tm = document.createElement('div');
+  tm.className = 'msg-time';
+  tm.textContent = getTime();
+  msg.appendChild(tm);
+  body.appendChild(msg);
+  scrollBottom();
+}
+
+function showTyping(){
+  const row = document.createElement('div');
+  row.className = 'bot-row';
+  row.id = 'typing-row';
+  const av = document.createElement('div');
+  av.className = 'bot-avatar';
+  av.textContent = 'CI';
+  const t = document.createElement('div');
+  t.className = 'typing';
+  t.innerHTML='<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  row.appendChild(av);
+  row.appendChild(t);
+  body.appendChild(row);
+  scrollBottom();
+}
+
+function hideTyping(){
+  const t = document.getElementById('typing-row');
+  if(t) t.remove();
+}
+
+function parseMarkdown(text){
+  return text
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\n/g,'<br>');
+}
+
+function fillTemplate(text){
+  return text.replace('{name}', data.name || '');
+}
+
+function buildCourseHtml(){
+  let h = '<div style="margin-top:8px">';
+  h += '<div style="font-size:12px;font-weight:600;color:#1a3a6b;margin-bottom:4px">🎓 UG Courses</div>';
+  COURSE_INFO.UG.forEach(c=>{
+    h += `<span class="course-tag">${c.code}</span>`;
+  });
+  h += '<div style="font-size:12px;font-weight:600;color:#1a3a6b;margin:8px 0 4px">🎓 PG Courses</div>';
+  COURSE_INFO.PG.forEach(c=>{
+    h += `<span class="course-tag">${c.code}</span>`;
+  });
+  h += '</div>';
+  return h;
+}
+
+function askQuestion(q){
+  isTyping = true;
+  sendBtn.disabled = true;
+  showTyping();
+  setTimeout(()=>{
+    hideTyping();
+    isTyping = false;
+    sendBtn.disabled = false;
+    let text = fillTemplate(q.text);
+    let extras = null;
+    if(q.key === 'course'){
+      const courseDiv = document.createElement('div');
+      courseDiv.innerHTML = buildCourseHtml();
+      extras = courseDiv;
+    }
+    if(q.quickBtns){
+      const qb = document.createElement('div');
+      qb.className = 'quick-btns';
+      q.quickBtns.forEach(btn=>{
+        const b = document.createElement('button');
+        b.className = 'qbtn';
+        b.textContent = btn;
+        b.onclick = ()=>{ if(!isTyping){ handleInput(btn); }};
+        qb.appendChild(b);
+      });
+      if(extras){
+        const wrapper = document.createElement('div');
+        wrapper.appendChild(extras);
+        wrapper.appendChild(qb);
+        extras = wrapper;
+      } else {
+        extras = qb;
+      }
+    }
+    renderBotMsg(parseMarkdown(text), true, extras);
+    input.placeholder = q.placeholder || 'Type your reply...';
+    input.focus();
+  }, 900 + Math.random()*400);
+}
+
+function buildSummary(){
+  const div = document.createElement('div');
+  div.className = 'summary-card';
+  Object.keys(data).forEach(k=>{
+    const row = document.createElement('div');
+    row.className = 'summary-row';
+    row.innerHTML = `<span class="summary-key">${FIELD_LABELS[k]||k}</span><span class="summary-val">${data[k]}</span>`;
+    div.appendChild(row);
+  });
+  return div;
+}
+
+async function callClaude(studentData){
+  const summary = Object.entries(studentData).map(([k,v])=>`${FIELD_LABELS[k]||k}: ${v}`).join('\n');
+  const course = studentData.course;
+  const allCourses = [...COURSE_INFO.UG, ...COURSE_INFO.PG];
+  const found = allCourses.find(c=>c.code.toLowerCase()===course.toLowerCase()||c.name.toLowerCase().includes(course.toLowerCase()));
+  
+  const prompt = `You are a helpful AI admission counselor for CIMAGE College Patna. A student has filled in their enquiry form.
+
+Student Details:
+${summary}
+
+Course they are interested in: ${course}
+${found ? `Course Details: ${found.name}, Duration: ${found.duration}, Eligibility: ${found.eligibility}` : ''}
+
+Write a warm, personalized admission confirmation message in a mix of Hindi and English (Hinglish). Include:
+1. Welcome them by first name warmly
+2. Confirm their interested course and briefly mention what makes it great at CIMAGE
+3. Mention the next steps (admission process, visit campus, contact admissions office at cimage.in)
+4. Mention CIMAGE Patna is one of Bihar's leading IT & Management colleges
+5. Keep it concise, friendly, under 120 words. Use emojis naturally.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const d = await resp.json();
+    return d.content?.[0]?.text || "CIMAGE mein aapka swagat hai! Hamari team jald hi aapko contact karegi. 🎓";
+  } catch(e){
+    return "CIMAGE Patna mein aapka swagat hai! 🎓 Aapki enquiry receive ho gayi. Hamare admissions team aapse jald sampark karenge. Adhik jaankari ke liye visit karein: cimage.in";
+  }
+}
+
+async function finishEnquiry(){
+  isTyping = true;
+  sendBtn.disabled = true;
+  showTyping();
+  renderBotMsg('Aapki saari details receive ho gayi! <strong>Summary dekhen:</strong>', true, buildSummary());
+  
+  showTyping();
+  const finalMsg = await callClaude(data);
+  hideTyping();
+  isTyping = false;
+  sendBtn.disabled = false;
+  renderBotMsg(parseMarkdown(finalMsg.replace(/\n/g,'\n')));
+  
+  setTimeout(()=>{
+    const restartDiv = document.createElement('div');
+    restartDiv.className = 'quick-btns';
+    const rb = document.createElement('button');
+    rb.className = 'qbtn';
+    rb.innerHTML = '<i class="ti ti-refresh" aria-hidden="true"></i> New Enquiry';
+    rb.onclick = ()=>{ step=0; data={}; body.innerHTML=''; updateProgress(); start(); };
+    restartDiv.appendChild(rb);
+    const wb = document.createElement('button');
+    wb.className = 'qbtn';
+    wb.innerHTML = '<i class="ti ti-world" aria-hidden="true"></i> Visit cimage.in';
+    wb.onclick = ()=>openLink('https://cimage.in');
+    restartDiv.appendChild(wb);
+    renderBotMsg('', false, restartDiv);
+    input.disabled = true;
+    sendBtn.disabled = true;
+    input.placeholder = 'Enquiry complete!';
+  }, 600);
+  
+  updateProgress();
+}
+
+function validate(key, val){
+  if(key==='mobile' && !/^\d{10}$/.test(val.trim())) return 'Please enter a valid 10-digit mobile number.';
+  if(key==='email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim())) return 'Please enter a valid email address.';
+  if(key==='tenth' || key==='twelfth'){
+    const n=parseFloat(val);
+    if(isNaN(n)||n<0||n>100) return 'Please enter a valid percentage (0-100).';
+  }
+  if(key==='year'){
+    const y=parseInt(val);
+    if(isNaN(y)||y<2000||y>2030) return 'Please enter a valid year (e.g. 2024).';
+  }
+  return null;
+}
+
+function handleInput(text){
+  const val = text.trim();
+  if(!val || isTyping) return;
+  
+  const q = QUESTIONS[step];
+  
+  if(q.key==='parent' && val.toLowerCase()==='skip'){
+    data[q.key] = 'Not provided';
+    renderUserMsg('Skip');
+    step++;
+    updateProgress();
+    finishEnquiry();
+    input.value='';
+    return;
+  }
+  
+  const err = validate(q.key, val);
+  if(err){
+    renderUserMsg(val);
+    input.value='';
+    showTyping();
+    setTimeout(()=>{
+      hideTyping();
+      renderBotMsg(`⚠️ ${err} Please try again.`);
+      input.focus();
+    },600);
+    return;
+  }
+  
+  let stored = val;
+  if(q.key==='name') stored = val.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+  
+  data[q.key] = stored;
+  renderUserMsg(val);
+  input.value='';
+  step++;
+  updateProgress();
+  
+  if(step < QUESTIONS.length){
+    askQuestion(QUESTIONS[step]);
+  } else {
+    finishEnquiry();
+  }
+}
+
+sendBtn.addEventListener('click',()=>{
+  handleInput(input.value);
+});
+input.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); handleInput(input.value); }
+});
+input.addEventListener('input',()=>{
+  input.style.height='auto';
+  input.style.height=Math.min(input.scrollHeight,80)+'px';
+});
+
+function start(){
+  updateProgress();
+  askQuestion(QUESTIONS[0]);
+  input.disabled = false;
+  sendBtn.disabled = false;
+  input.placeholder = QUESTIONS[0].placeholder||'Type your reply...';
+}
+
+start();
+</script>
